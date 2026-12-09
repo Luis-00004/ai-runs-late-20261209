@@ -21,9 +21,16 @@ def main() -> None:
     assert all(ord(c) < 128 for c in LINE), "line must be plain ASCII"
     assert LINE.count(".") == 1 and LINE.endswith("."), "line must be exactly one sentence"
 
+    # Per-part check: the line is built from comma-separated parts,
+    # each of which must be non-empty plain ASCII.
+    parts = LINE.split(",")
+    assert len(parts) == 2, f"line must have exactly 2 comma-separated parts, got {len(parts)}"
+    assert all(p.strip() for p in parts), "each comma-separated part must be non-empty"
+    assert all(ord(c) < 128 for p in parts for c in p), "each part must be plain ASCII"
+
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("/output/entry.txt")
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(LINE + "\n", encoding="utf-8")
+    out.write_bytes((LINE + "\n").encode("utf-8"))
 
 
 if __name__ == "__main__":
